@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ログイン | キズ修復ノート</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="auth-body">
+  <div class="container" style="max-width: 420px;">
+    <div class="text-center mb-4">
+      <h1 class="h4 fw-bold mb-1">キズ修復ノート</h1>
+      <p class="text-muted small mb-0">一人暮らしの部屋のキズと補修を記録する</p>
+    </div>
+    <div class="card">
+      <div class="card-body p-4">
+        <h2 class="h6 mb-3">ログイン</h2>
+        {% if form.errors %}
+          <div class="alert alert-danger py-2 small">ユーザー名かパスワードが違います。</div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small" for="id_username">ユーザー名</label>
+            <input type="text" name="username" id="id_username" class="form-control" autofocus required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small" for="id_password">パスワード</label>
+            <input type="password" name="password" id="id_password" class="form-control" required>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn btn-dark w-100">ログイン</button>
+        </form>
+      </div>
+    </div>
+    <p class="text-center text-muted small mt-3">アカウントは管理者が /admin から作成します。</p>
+  </div>
+</body>
+</html>

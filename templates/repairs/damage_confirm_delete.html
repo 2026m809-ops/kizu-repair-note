@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}削除の確認 | キズ修復ノート{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card border-danger">
+      <div class="card-body">
+        <h1 class="h5 mb-3 text-danger">このキズ記録を削除しますか？</h1>
+        <p class="mb-1 fw-semibold">{{ damage.title }}</p>
+        <p class="text-muted small">{{ damage.get_place_display }} / {{ damage.found_on }} / 補修履歴 {{ damage.repairs.count }} 件</p>
+        <p class="small text-muted">削除すると、この記録に紐づく補修履歴も一緒に消えます。</p>
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">削除する</button>
+          <a href="{{ damage.get_absolute_url }}" class="btn btn-outline-secondary">戻る</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

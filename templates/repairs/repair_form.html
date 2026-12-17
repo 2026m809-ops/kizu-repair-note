@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}補修を記録 | キズ修復ノート{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h5 mb-1">補修を記録する</h1>
+        <p class="text-muted small mb-3">対象：{{ damage.title }}（{{ damage.get_place_display }}）</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-md-7">
+              <label class="form-label">使った材料</label>
+              {{ form.material }}
+              <div class="form-text">材料は「補修材料」画面から先に登録できます。</div>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">実施日</label>
+              {{ form.done_on }}
+              {{ form.done_on.errors }}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">費用（円）</label>
+            {{ form.cost }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label">結果メモ</label>
+            {{ form.result }}
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark">記録する</button>
+            <a href="{{ damage.get_absolute_url }}" class="btn btn-outline-secondary">キャンセル</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

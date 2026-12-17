@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}材料の削除 | キズ修復ノート{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card border-danger">
+      <div class="card-body">
+        <h1 class="h5 mb-3 text-danger">この材料を削除しますか？</h1>
+        <p class="mb-1 fw-semibold">{{ material.name }}</p>
+        <p class="text-muted small">{{ material.get_shop_display }} / {{ material.price }} 円</p>
+        <p class="small text-muted">補修履歴に残っている場合、材料の紐付けだけが外れます。</p>
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">削除する</button>
+          <a href="{% url 'repairs:material_list' %}" class="btn btn-outline-secondary">戻る</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

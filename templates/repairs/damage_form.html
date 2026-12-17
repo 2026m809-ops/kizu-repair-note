@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | キズ修復ノート{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h5 mb-3">{{ title }}</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label">件名</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">場所</label>
+              {{ form.place }}
+              {{ form.place.errors }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">種類</label>
+              {{ form.kind }}
+              {{ form.kind.errors }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">程度</label>
+              {{ form.level }}
+              {{ form.level.errors }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">見つけた日</label>
+            {{ form.found_on }}
+            {{ form.found_on.errors }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">メモ</label>
+            {{ form.note }}
+            {{ form.note.errors }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">写真URL（任意）</label>
+            {{ form.photo_url }}
+            <div class="form-text">画像をネット上に置いている場合だけ入力します。</div>
+            {{ form.photo_url.errors }}
+          </div>
+
+          <div class="form-check mb-4">
+            {{ form.is_fixed }}
+            <label class="form-check-label">対応済みにする</label>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark">保存する</button>
+            <a href="{% if damage %}{{ damage.get_absolute_url }}{% else %}{% url 'repairs:damage_list' %}{% endif %}" class="btn btn-outline-secondary">キャンセル</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

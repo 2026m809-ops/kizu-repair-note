@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}補修材料 | キズ修復ノート{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h4 mb-0">補修材料</h1>
+    <p class="text-muted small mb-0">100均で買った材料の一覧（合計 {{ total_price }} 円）</p>
+  </div>
+  <a href="{% url 'repairs:material_create' %}" class="btn btn-dark btn-sm">＋ 材料を登録</a>
+</div>
+
+<form method="get" class="card mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small text-muted mb-1">キーワード</label>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="商品名・用途から検索">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small text-muted mb-1">購入店</label>
+        <select name="shop" class="form-select">
+          <option value="">すべて</option>
+          {% for value, label in shop_choices %}
+            <option value="{{ value }}" {% if shop == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-outline-dark" type="submit">絞り込む</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for material in materials %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h2 class="h6 mb-1">{{ material.name }}</h2>
+            <span class="badge bg-secondary">{{ material.get_shop_display }}</span>
+          </div>
+          <p class="text-muted small mb-2">{{ material.purpose|default:"用途の記録なし" }}</p>
+          <p class="fw-semibold mb-2">{{ material.price }} 円</p>
+          {% if material.memo %}<p class="small text-muted">{{ material.memo|linebreaksbr }}</p>{% endif %}
+          <div class="d-flex gap-2">
+            <a href="{% url 'repairs:material_update' material.pk %}" class="btn btn-sm btn-outline-dark">編集</a>
+            <a href="{% url 'repairs:material_delete' material.pk %}" class="btn btn-sm btn-outline-danger">削除</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="card"><div class="card-body text-center text-muted py-4">
+        材料が登録されていません。「＋ 材料を登録」から追加してください。
+      </div></div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

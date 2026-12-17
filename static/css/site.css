@@ -1,0 +1,6 @@
+body { background: #f7f6f3; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); }
+.navbar-brand { font-weight: 700; letter-spacing: .04em; }
+.stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.auth-body { display: flex; align-items: center; min-height: 100vh; background: #f0efe9; }
+.table > :not(caption) > * > * { background-color: transparent; }

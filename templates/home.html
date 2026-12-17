@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}ダッシュボード | キズ修復ノート{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 mb-1">ダッシュボード</h1>
+    <p class="text-muted mb-0 small">部屋のキズと補修の状況をまとめて確認できます。</p>
+  </div>
+  <a href="{% url 'repairs:damage_create' %}" class="btn btn-dark">＋ キズを記録</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-muted small">キズ記録</div>
+      <div class="stat-value">{{ total_count }}<span class="fs-6 fw-normal"> 件</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-muted small">未対応</div>
+      <div class="stat-value text-danger">{{ unfixed_count }}<span class="fs-6 fw-normal"> 件</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-muted small">登録した材料</div>
+      <div class="stat-value">{{ material_count }}<span class="fs-6 fw-normal"> 点</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-muted small">補修費用の合計</div>
+      <div class="stat-value">{{ total_cost }}<span class="fs-6 fw-normal"> 円</span></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">未対応のキズ</div>
+      <div class="card-body p-0">
+        {% if unfixed_list %}
+          <ul class="list-group list-group-flush">
+            {% for damage in unfixed_list %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <a href="{{ damage.get_absolute_url }}" class="text-decoration-none fw-semibold">{{ damage.title }}</a>
+                  <div class="text-muted small">{{ damage.get_place_display }} / {{ damage.get_kind_display }} / {{ damage.found_on }}</div>
+                </div>
+                <span class="badge bg-{{ damage.level_class }}">{{ damage.get_level_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted p-3 mb-0">未対応のキズはありません。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">最近の補修</div>
+      <div class="card-body p-0">
+        {% if recent_repairs %}
+          <ul class="list-group list-group-flush">
+            {% for log in recent_repairs %}
+              <li class="list-group-item">
+                <div class="fw-semibold">{{ log.damage.title }}</div>
+                <div class="text-muted small">{{ log.done_on }} / {{ log.cost }} 円{% if log.material %} / {{ log.material.name }}{% endif %}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted p-3 mb-0">まだ補修記録がありません。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

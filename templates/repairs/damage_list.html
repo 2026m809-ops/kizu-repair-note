@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}キズ記録 | キズ修復ノート{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">キズ記録</h1>
+  <a href="{% url 'repairs:damage_create' %}" class="btn btn-dark btn-sm">＋ 新規登録</a>
+</div>
+
+<form method="get" class="card mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small text-muted mb-1">キーワード</label>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="件名・メモから検索">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">場所</label>
+        <select name="place" class="form-select">
+          <option value="">すべて</option>
+          {% for value, label in place_choices %}
+            <option value="{{ value }}" {% if place == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">状態</label>
+        <select name="status" class="form-select">
+          <option value="">すべて</option>
+          <option value="unfixed" {% if status == 'unfixed' %}selected{% endif %}>未対応</option>
+          <option value="fixed" {% if status == 'fixed' %}selected{% endif %}>対応済み</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-outline-dark" type="submit">絞り込む</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>件名</th>
+          <th>場所</th>
+          <th>種類</th>
+          <th>程度</th>
+          <th>見つけた日</th>
+          <th>状態</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for damage in damages %}
+          <tr>
+            <td><a href="{{ damage.get_absolute_url }}" class="text-decoration-none fw-semibold">{{ damage.title }}</a></td>
+            <td>{{ damage.get_place_display }}</td>
+            <td>{{ damage.get_kind_display }}</td>
+            <td><span class="badge bg-{{ damage.level_class }}">{{ damage.get_level_display }}</span></td>
+            <td class="text-muted small">{{ damage.found_on }}</td>
+            <td>
+              <button class="btn btn-sm js-toggle {% if damage.is_fixed %}btn-success{% else %}btn-outline-secondary{% endif %}"
+                      data-url="{% url 'repairs:toggle_fixed' damage.pk %}">
+                {% if damage.is_fixed %}対応済み{% else %}未対応{% endif %}
+              </button>
+            </td>
+            <td class="text-end">
+              <a href="{% url 'repairs:damage_update' damage.pk %}" class="btn btn-sm btn-outline-dark">編集</a>
+              <a href="{% url 'repairs:damage_delete' damage.pk %}" class="btn btn-sm btn-outline-danger">削除</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">記録がありません。「＋ 新規登録」から追加してください。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.js-toggle').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const url = btn.dataset.url;
+    btn.disabled = true;
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.is_fixed) {
+          btn.textContent = '対応済み';
+          btn.classList.remove('btn-outline-secondary');
+          btn.classList.add('btn-success');
+        } else {
+          btn.textContent = '未対応';
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-outline-secondary');
+        }
+      })
+      .finally(function () { btn.disabled = false; });
+  });
+});
+</script>
+{% endblock %}
